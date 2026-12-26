@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>🐱 雷哥专属 · 三升四每日学习工作台</title>
+<style>
+:root{
+  --bg:#eaf4fb; --bg2:#f4fafe; --panel:#ffffff; --line:#dceaf6;
+  --blue:#54a9e3; --blue-soft:#daf0fc; --blue-deep:#2f7fb8;
+  --text:#2f4858; --muted:#7d96a8; --accent:#ffb24d; --accent2:#ff8a5c;
+  --green:#5cc48a; --red:#ef7d7d; --gold:#ffcd55;
+  --radius:20px; --radius-s:14px;
+  --shadow:0 6px 20px rgba(84,169,227,.12);
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;height:100%;}
+body{font-family:var(--font);font-size:17px;color:var(--text);background:linear-gradient(160deg,var(--bg),var(--bg2));line-height:1.6;}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;}
+.hide{display:none!important;}
+
+#app{display:flex;min-height:100vh;}
+.sidebar{width:212px;flex:0 0 212px;background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.brand{display:flex;align-items:center;gap:8px;padding:8px 10px 14px;font-weight:800;font-size:18px;color:var(--blue-deep);}
+.brand .logo{font-size:26px;}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;color:var(--text);font-size:16px;font-weight:600;background:transparent;width:100%;text-align:left;transition:.15s;position:relative;}
+.nav-btn .ic{font-size:20px;width:24px;text-align:center;}
+.nav-btn:hover{background:var(--blue-soft);}
+.nav-btn.active{background:var(--blue);color:#fff;box-shadow:var(--shadow);}
+.nav-btn.active .badge{background:#fff;color:var(--blue);}
+.badge{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--green);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 4px;font-weight:700;}
+.nav-btn.done .badge{display:flex;}
+.nav-sep{height:1px;background:var(--line);margin:8px 6px;}
+.pet-mini{margin-top:auto;background:var(--blue-soft);border-radius:16px;padding:10px;text-align:center;}
+.pet-mini .pe{font-size:24px;}
+.pet-mini .pt{font-size:12px;color:var(--muted);margin-top:2px;}
+
+.content{flex:1;padding:18px 22px 40px;max-width:1100px;}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;background:var(--panel);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow);}
+.topbar h1{font-size:21px;margin:0;color:var(--blue-deep);}
+.day-switch{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.day-switch .lbl{font-size:13px;color:var(--muted);margin-right:2px;}
+.day-btn{min-width:38px;height:34px;border-radius:11px;background:var(--bg);color:var(--text);font-weight:700;font-size:14px;border:1px solid transparent;}
+.day-btn.on{background:var(--blue);color:#fff;}
+.day-btn.today{box-shadow:0 0 0 2px var(--accent);}
+.spacer{flex:1;}
+.stat{display:flex;align-items:center;gap:6px;background:var(--blue-soft);border-radius:12px;padding:6px 12px;font-weight:700;}
+.stat .si{font-size:18px;}
+.progress-wrap{flex-basis:100%;display:flex;align-items:center;gap:10px;margin-top:4px;}
+.progress-bar{flex:1;height:12px;background:var(--bg);border-radius:8px;overflow:hidden;}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:8px;transition:width .4s;}
+
+.card{background:var(--panel);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);margin-bottom:18px;}
+.card h2{margin:0 0 4px;font-size:23px;color:var(--blue-deep);display:flex;align-items:center;gap:10px;}
+.card .sub{color:var(--muted);font-size:14px;margin-bottom:14px;}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.btn{background:var(--blue);color:#fff;font-weight:700;border-radius:13px;padding:11px 18px;font-size:15px;display:inline-flex;align-items:center;gap:7px;transition:.15s;}
+.btn:hover{filter:brightness(1.05);}
+.btn.ghost{background:var(--bg);color:var(--blue-deep);}
+.btn.soft{background:var(--blue-soft);color:var(--blue-deep);}
+.btn.green{background:var(--green);}
+.btn.warn{background:var(--accent);}
+.btn.sm{padding:8px 13px;font-size:14px;border-radius:11px;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;}
+.char-cell{background:var(--bg);border-radius:16px;padding:14px;text-align:center;border:1px solid var(--line);}
+.char-cell .zi{font-size:46px;font-weight:800;color:var(--blue-deep);line-height:1.1;}
+.char-cell .py{color:var(--accent2);font-size:15px;margin:4px 0;font-weight:700;}
+.char-cell .zw{color:var(--muted);font-size:14px;}
+.char-cell .spk{margin-top:8px;}
+
+.sentence{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 14px 14px 0;padding:13px 16px;margin-bottom:11px;font-size:18px;}
+.sentence .act{margin-top:8px;}
+
+.prob-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;}
+.prob{background:var(--bg);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);}
+.prob .pq{font-size:19px;font-weight:700;flex:1;}
+.prob input{width:78px;height:40px;border-radius:10px;border:2px solid var(--line);font-size:19px;text-align:center;font-weight:700;background:#fff;color:var(--text);}
+.prob.wrong{background:#fff0f0;border-color:var(--red);}
+.prob.right{background:#eafaf1;border-color:var(--green);}
+.prob .ans{font-size:13px;color:var(--green);font-weight:700;}
+
+.word-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--bg);border-radius:13px;padding:10px 14px;margin-bottom:9px;}
+.word-row .idx{font-weight:800;color:var(--blue);}
+.word-row .mean{font-size:17px;}
+.word-row input{height:40px;border-radius:10px;border:2px solid var(--line);font-size:17px;padding:0 10px;background:#fff;}
+.word-row.wrong{background:#fff0f0;}
+.word-row.right{background:#eafaf1;}
+
+.passage{background:var(--bg);border-radius:16px;padding:18px 20px;font-size:18px;line-height:1.9;}
+.passage .tr{color:var(--muted);font-size:15px;margin-top:10px;}
+
+.q{background:var(--bg);border-radius:14px;padding:14px 16px;margin-bottom:12px;border:1px solid var(--line);}
+.q .qt{font-size:17px;font-weight:700;margin-bottom:8px;}
+.opt{display:block;padding:9px 13px;border-radius:11px;background:#fff;border:2px solid var(--line);margin-bottom:7px;font-size:16px;cursor:pointer;}
+.opt.sel{border-color:var(--blue);background:var(--blue-soft);}
+.opt.correct{border-color:var(--green);background:#eafaf1;}
+.opt.wrong{border-color:var(--red);background:#fff0f0;}
+.q .sol{margin-top:8px;color:var(--blue-deep);font-size:14px;background:#fff;border-radius:10px;padding:9px 12px;border:1px dashed var(--blue);}
+
+.poem{font-size:22px;line-height:2.1;text-align:center;color:var(--blue-deep);font-weight:600;}
+.poem .t{font-size:18px;color:var(--muted);font-weight:500;margin-top:10px;}
+
+.pet-stage{text-align:center;background:var(--blue-soft);border-radius:20px;padding:24px;}
+.pet-stage svg{width:200px;height:200px;}
+.growth-bar{height:14px;background:#fff;border-radius:8px;overflow:hidden;margin:14px 0;}
+.growth-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:8px;}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:8px;}
+.food{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:var(--bg);}
+.food .fi{font-size:34px;}
+.food .fp{font-weight:800;color:var(--accent2);}
+
+.mis{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:13px;padding:11px 14px;margin-bottom:9px;border-left:4px solid var(--red);}
+.mis .mt{font-weight:700;}
+.mis .ma{color:var(--green);font-weight:700;}
+
+.rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;}
+.rep-box{background:var(--blue-soft);border-radius:16px;padding:16px;text-align:center;}
+.rep-box .rv{font-size:30px;font-weight:800;color:var(--blue-deep);}
+.rep-box .rl{color:var(--muted);font-size:14px;margin-top:2px;}
+.chart{display:flex;align-items:flex-end;gap:3px;height:150px;padding:10px;background:var(--bg);border-radius:14px;overflow-x:auto;}
+.chart .col{flex:0 0 14px;background:var(--blue);border-radius:4px 4px 0 0;min-height:3px;position:relative;}
+.chart .col.full{background:var(--green);}
+
+.up-thumb{margin-top:10px;border-radius:12px;border:1px solid var(--line);max-width:220px;max-height:220px;}
+.rec-player{width:100%;margin-top:8px;}
+.upload-zone{border:2px dashed var(--blue);border-radius:14px;padding:14px;text-align:center;color:var(--blue-deep);background:var(--bg);}
+
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--text);color:#fff;padding:11px 20px;border-radius:30px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center;}
+#toast.show{opacity:1;bottom:42px;}
+
+@media(max-width:820px){
+  #app{flex-direction:column;}
+  .sidebar{width:100%;flex:none;height:auto;position:relative;flex-direction:row;overflow-x:auto;padding:10px;}
+  .brand{display:none;}
+  .nav-btn{white-space:nowrap;width:auto;}
+  .nav-sep{display:none;}
+  .pet-mini{display:none;}
+  .content{padding:14px;}
+  .char-cell .zi{font-size:38px;}
+}
+@media print{
+  .sidebar,.topbar .day-switch,.btn{display:none!important;}
+  body{background:#fff;}
+  .card{box-shadow:none;border:1px solid #ccc;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="topbar" id="topbar"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ===== 工具 ===== */
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const START_DATE="2026-08-11";
+const TOTAL_DAYS=30;
+const SECTION_IDS=["shengzi","juzi","math","englishWord","englishRead","physics","thinking","poem"];
+const SECTIONS=[
+  {id:"shengzi",name:"生字专区",ic:"📝"},
+  {id:"juzi",name:"句子积累",ic:"💬"},
+  {id:"math",name:"数学计算",ic:"🔢"},
+  {id:"englishWord",name:"英语单词",ic:"🔤"},
+  {id:"englishRead",name:"英语阅读",ic:"📖"},
+  {id:"physics",name:"物理入门",ic:"🔬"},
+  {id:"thinking",name:"数学思维",ic:"🧠"},
+  {id:"poem",name:"古诗诵读",ic:"📜"},
+  {id:"pet",name:"小宠物中心",ic:"🐱"},
+  {id:"mistakes",name:"错题本",ic:"📕"},
+  {id:"report",name:"家长查看报告",ic:"📊"}
+];
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200);}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function shuffle(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(pool,n,seed){const rng=mulberry32(seed);return shuffle(pool,rng).slice(0,n);}
+function dayDiff(d1,d2){const a=new Date(d1+"T00:00:00");const b=new Date(d2+"T00:00:00");return Math.round((b-a)/86400000);}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function fmtDate(d){const dt=new Date(START_DATE+"T00:00:00");dt.setDate(dt.getDate()+d);const w="日一二三四五六"[dt.getDay()];return (dt.getMonth()+1)+"月"+dt.getDate()+"日 周"+w;}
+
+/* ===== 状态 ===== */
+const KEY="shb_workbench_v1";
+let state=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.version===1)return s;}catch(e){}
+  return {version:1,points:0,pet:{feedings:0,happiness:100,name:"豆豆"},days:{},mistakes:[]};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast("⚠️ 本地存储已满，请清理录音/错题");}}
+function curDay(){return Math.max(0,Math.min(TOTAL_DAYS-1,dayDiff(START_DATE,todayStr())));}
+let activeDay=curDay();
+let activeSection="shengzi";
+function dayState(){const d=state.days[activeDay]||(state.days[activeDay]={completed:{},uploads:{},recordings:{},bonusAwarded:false});state.days[activeDay]=d;return d;}
+function addPoints(n){state.points+=n;}
+
+/* ===== 语音 ===== */
+function speak(text,lang){
+  if(!("speechSynthesis" in window)){toast("当前浏览器不支持语音朗读");return;}
+  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang||"zh-CN";u.rate=0.9;u.pitch=1.05;window.speechSynthesis.speak(u);}catch(e){toast("语音初始化失败");}
+}
+
+/* ===== 录音/上传 ===== */
+let rec=null,recChunks=[],recSection=null;
+function toB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob);});}
+async function startRec(section,video){
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia(video?{audio:true,video:true}:{audio:true});
+    recChunks=[];recSection=section;
+    rec=new MediaRecorder(stream);
+    rec.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data);};
+    rec.onstop=()=>{const type=video?"video/webm":"audio/webm";const blob=new Blob(recChunks,{type});toB64(blob).then(b64=>{
+      const d=dayState();if(video)d.uploads[section]=b64;else d.recordings[section]=b64;save();render();toast("✅ 提交成功");});
+      stream.getTracks().forEach(t=>t.stop());};
+    rec.start();toast(video?"🎥 录像中…再次点击停止":"🎙️ 录音中…再次点击停止");
+  }catch(e){toast("无法使用麦克风/摄像头："+e.message);}
+}
+function stopRec(){if(rec&&rec.state!=="inactive")rec.stop();}
+function handleUpload(section,file){if(!file)return;toB64(file).then(b64=>{const d=dayState();d.uploads[section]=b64;save();render();toast("📷 作业已上传");});}
+
+/* ===== 打卡 ===== */
+function completeSection(id){
+  const d=dayState();
+  if(d.completed[id]){toast("今天已经打卡过啦 😊");return;}
+  d.completed[id]=true;addPoints(10);
+  state.pet.happiness=Math.min(100,state.pet.happiness+6);
+  if(SECTION_IDS.every(s=>d.completed[s])&&!d.bonusAwarded){
+    d.bonusAwarded=true;addPoints(50);state.pet.feedings+=1;
+    toast("🎉 今日全部完成！双倍奖励 +50 分，宠物额外成长！");
+  }else{toast("✅ 打卡成功！+10 分，记得喂喂宠物~");}
+  save();buildSidebar();renderTop();render();
+}
+
+/* ===== 错题 ===== */
+function addMistake(m){
+  const key=m.day+"|"+m.section+"|"+m.q;
+  if(!state.mistakes.some(x=>x.day+"|"+x.section+"|"+x.q===key)){state.mistakes.push(m);save();}
+}
+function clearMistakes(){state.mistakes=[];save();render();toast("错题本已清空");}
+
+/* ===== 数据池 ===== */
+const SHENGZI=[
+  ["潮","cháo","潮水","潮流"],["称","chēng","称呼","称赞"],["盐","yán","食盐","盐巴"],
+  ["笼","lóng","灯笼","笼子"],["罩","zhào","口罩","笼罩"],["蒙","méng","蒙蒙","蒙住"],
+  ["薄","báo","薄纸","薄弱"],["雾","wù","雾气","大雾"],["昂","áng","昂首","昂贵"],
+  ["沸","fèi","沸腾","沸水"],["贯","guàn","贯彻","连贯"],["恢","huī","恢复","恢弘"],
+  ["坝","bà","大坝","河坝"],["堤","dī","大堤","堤岸"],["俗","sú","俗语","风俗"],
+  ["屹","yì","屹立","屹然"],["鼎","dǐng","鼎立","鼎盛"],["灿","càn","灿烂","灿亮"],
+  ["烂","làn","灿烂","破烂"],["竿","gān","竹竿","鱼竿"],["茫","máng","茫茫","茫然"],
+  ["桨","jiǎng","船桨","双桨"],["规","guī","规则","规定"],["律","lǜ","规律","法律"],
+  ["株","zhū","植株","一株"],["缝","féng","缝补","缝衣"],["隙","xì","缝隙","间隙"],
+  ["耀","yào","耀眼","照耀"],["梢","shāo","树梢","眉梢"],["寂","jì","寂静","寂寞"],
+  ["莫","mò","莫非","莫属"],["腊","là","腊月","腊梅"],["浑","hún","浑浊","浑水"],
+  ["疑","yí","怀疑","疑问"],["虎","hǔ","老虎","虎口"],["占","zhàn","占领","占据"],
+  ["铺","pū","铺路","铺开"],["均","jūn","均匀","平均"],["叠","dié","重叠","折叠"],
+  ["茎","jīng","根茎","茎叶"],["柄","bǐng","叶柄","把柄"],["触","chù","接触","触摸"],
+  ["痕","hén","痕迹","伤痕"],["逐","zhú","逐渐","追逐"],["宅","zhái","住宅","宅院"],
+  ["蔽","bì","隐蔽","遮蔽"],["弃","qì","放弃","丢弃"],["毫","háo","毫米","毫毛"],
+  ["遇","yù","遇到","遇见"],["择","zé","选择","择校"],["址","zhǐ","地址","遗址"],
+  ["穴","xué","洞穴","穴位"],["掘","jué","挖掘","掘土"],["搜","sōu","搜索","搜集"],
+  ["扒","pá","扒开","扒手"],["抛","pāo","抛弃","抛开"],["谧","mì","静谧","安谧"],
+  ["振","zhèn","振奋","振动"],["枉","wǎng","枉然","冤枉"],["浩","hào","浩大","浩荡"],
+  ["资","zī","资料","资源"],["召","zhào","召唤","号召"],["源","yuán","源泉","来源"],
+  ["颈","jǐng","瓶颈","颈椎"],["郑","zhèng","郑重","郑州"],["厉","lì","严厉","厉害"],
+  ["剧","jù","剧本","剧烈"],["餐","cān","餐厅","早餐"],["倘","tǎng","倘若","倘使"],
+  ["饮","yǐn","饮水","饮料"],["侍","shì","侍候","侍卫"],["脾","pí","脾气","脾胃"],
+  ["蹲","dūn","蹲下","蹲守"],["供","gōng","供应","提供"],["邻","lín","邻居","邻近"],
+  ["性","xìng","性格","性别"],["格","gé","格式","方格"],["凭","píng","凭借","任凭"],
+  ["贪","tān","贪玩","贪吃"],["职","zhí","职业","职位"],["痒","yǎng","抓痒","痒痒"],
+  ["稿","gǎo","稿纸","草稿"],["踩","cǎi","踩踏","踩水"],["梅","méi","梅花","梅树"],
+  ["蛇","shé","毒蛇","蛇胆"],["跌","diē","跌倒","跌价"],["撞","zhuàng","撞击","撞车"],
+  ["辟","pì","开辟","辟谣"],["哀","āi","哀伤","哀求"],["崇","chóng","崇高","崇拜"],
+  ["旋","xuán","旋转","旋律"],["嘉","jiā","嘉宾","嘉兴"],["砖","zhuān","砖头","砖块"],
+  ["隔","gé","间隔","隔开"],["屯","tún","屯兵","屯粮"],["堡","bǎo","城堡","堡垒"],
+  ["垒","lěi","堡垒","垒墙"],["仗","zhàng","打仗","仗义"],["扶","fú","扶持","扶手"],
+  ["智","zhì","智慧","智力"],["慧","huì","智慧","聪慧"],["魄","pò","气魄","魄力"],
+  ["殿","diàn","宫殿","殿堂"],["廊","láng","走廊","长廊"],["柱","zhù","柱子","支柱"],
+  ["栽","zāi","栽树","栽花"],["筑","zhù","建筑","筑路"],["阁","gé","楼阁","阁楼"],
+  ["朱","zhū","朱红","朱砂"],["雕","diāo","雕刻","雕花"],["狮","shī","狮子","石狮"],
+  ["态","tài","态度","形态"],["孟","mèng","孟母","孟郊"],["陵","líng","陵园","丘陵"],
+  ["辞","cí","告辞","修辞"],["唯","wéi","唯一","唯独"],["舍","shè","宿舍","校舍"],
+  ["君","jūn","君子","君主"],["洪","hóng","洪水","洪亮"],["暴","bào","暴雨","暴力"],
+  ["猛","měng","猛烈","凶猛"],["涨","zhǎng","涨潮","上涨"],["裤","kù","裤子","短裤"],
+  ["惰","duò","懒惰","惰怠"],["稳","wěn","稳定","平稳"],["衡","héng","平衡","衡量"],
+  ["序","xù","顺序","秩序"],["伏","fú","起伏","伏笔"],["峡","xiá","峡谷","海峡"],
+  ["桂","guì","桂花","桂圆"],["移","yí","移动","转移"],["湾","wān","海湾","河湾"],
+  ["彼","bǐ","彼此","彼岸"],["袭","xí","袭击","偷袭"],["余","yú","余数","多余"],
+  ["怀","huái","怀抱","怀念"],["旷","kuàng","空旷","旷野"],["暂","zàn","暂时","暂停"],
+  ["胞","bāo","细胞","同胞"],["脉","mài","脉搏","山脉"]
+];
+const SENTENCES=[
+  "清晨的阳光洒在窗台上，像金色的糖霜。","微风轻轻吹过，树叶沙沙地讲着悄悄话。",
+  "弯弯的月亮挂在天上，像一艘小小的船。","书页翻动的声音，是世界上最好听的音乐。",
+  "小草从泥土里探出头，好奇地打量着春天。","雨后的空气格外清新，吸一口满是青草香。",
+  "星星眨眼的时候，是不是在跟我们说晚安？","蜜蜂在花丛中忙碌，把甜蜜送给每一个人。",
+  "远处的山峦披着薄雾，像一幅淡淡的水墨画。","妈妈的笑容，比任何糖果都要甜。",
+  "时间像一条小河，悄悄地带着我们向前走。","勇敢不是不害怕，而是害怕了也愿意试一试。",
+  "秋天的枫叶红了，像给大地寄来的明信片。","海浪一遍遍抚摸沙滩，留下白色的泡沫脚印。",
+  "知识是一把钥匙，能打开许许多多的门。","小鸟站在电线上，像五线谱上跳动的小音符。",
+  "遇到困难时，深呼吸，再给自己一个微笑。","夜晚的路灯，是城市温柔的眼睛。",
+  "种下一颗种子，就种下了一个小小的希望。","雪花落下来，世界一下子变得安静又洁白。",
+  "认真听讲的样子，比任何奖状都好看。","好朋友就像星星，不一定总在身边，却一直发光。",
+  "努力的过程，本身就是一种成长。","风把蒲公英的种子带向远方，去开始新的旅行。",
+  "每一个今天，都是明天最珍贵的回忆。","彩虹总在风雨后，美好总在坚持后。",
+  "把字写工整，就像把心整理得干干净净。","想象力是一双翅膀，能带我们飞到任何地方。",
+  "帮助别人的时候，自己心里也暖暖的。","读懂一本书，就像多活了一种人生。",
+  "闹钟响起，新的一天又给了我们一次机会。","溪水叮咚，是大山在轻轻唱歌。",
+  "把烦恼折成纸船，放进记忆的小河里漂走。","团圆饭的香味，是一年里最温暖的记号。",
+  "露珠落在花瓣上，像一颗透明的钻石。","坚持每天进步一点点，奇迹就会发生。",
+  "老师的粉笔，写出了我们成长的地图。","风筝飞得再高，线也牵在亲人的手里。",
+  "安静的图书馆里，藏着无数个精彩的世界。"
+];
+const ENGLISH_WORDS=[
+  ["hello","你好"],["good","好的"],["morning","早晨"],["afternoon","下午"],["evening","晚上"],
+  ["please","请"],["thank","谢谢"],["sorry","对不起"],["teacher","老师"],["school","学校"],
+  ["student","学生"],["book","书"],["pen","钢笔"],["pencil","铅笔"],["desk","书桌"],
+  ["chair","椅子"],["window","窗户"],["door","门"],["wall","墙"],["picture","图画"],
+  ["apple","苹果"],["banana","香蕉"],["orange","橘子"],["pear","梨"],["water","水"],
+  ["milk","牛奶"],["tea","茶"],["bread","面包"],["egg","鸡蛋"],["rice","米饭"],
+  ["meat","肉"],["fish","鱼"],["cake","蛋糕"],["sugar","糖"],["salt","盐"],
+  ["red","红色"],["blue","蓝色"],["green","绿色"],["yellow","黄色"],["black","黑色"],
+  ["white","白色"],["big","大的"],["small","小的"],["long","长的"],["short","短的"],
+  ["tall","高的"],["happy","高兴的"],["sad","悲伤的"],["hot","热的"],["cold","冷的"],
+  ["new","新的"],["old","旧的"],["open","打开"],["shut","关上"],["clean","干净的"],
+  ["dirty","脏的"],["sharp","锋利的"],["blunt","钝的"],["light","轻的"],["heavy","重的"],
+  ["empty","空的"],["full","满的"],["cat","猫"],["dog","狗"],["bird","鸟"],
+  ["tree","树"],["flower","花"],["sun","太阳"],["moon","月亮"],["star","星星"],
+  ["house","房子"],["family","家庭"],["father","父亲"],["mother","母亲"],["friend","朋友"],
+  ["number","数字"],["color","颜色"],["weather","天气"],["today","今天"],["tomorrow","明天"],
+  ["play","玩"],["read","读"],["write","写"],["listen","听"],["speak","说"],
+  ["run","跑"],["walk","走"],["eat","吃"],["drink","喝"],["sleep","睡觉"]
+];
+const READINGS=[
+  {t:"My Cat",en:"I have a small white cat. Its name is Mimi. Mimi likes to play with a red ball. Every morning she eats fish and drinks milk. I love my cat very much.",tr:"我有一只白色的小猫，名字叫咪咪。咪咪喜欢玩红色的球。每天早上它吃鱼、喝牛奶。我非常爱我的猫。"},
+  {t:"A Sunny Day",en:"Today is a sunny day. The sky is blue and the sun is bright. We go to the park. We see green trees and colorful flowers. We are very happy.",tr:"今天是晴天。天空蓝蓝的，太阳亮亮的。我们去公园。我们看见绿树和五颜六色的花。我们很高兴。"},
+  {t:"My School",en:"My school is big and clean. There are many classrooms. Our teacher is kind. We read books and draw pictures. I like my school.",tr:"我的学校又大又干净。有很多教室。我们的老师很和蔼。我们读书、画画。我喜欢我的学校。"},
+  {t:"The Little Dog",en:"A little dog is hungry. He finds a bone. He is happy now. He runs home to eat it. The dog is a good friend.",tr:"一只小狗饿了。他找到了一根骨头。他现在很高兴。他跑回家去吃。这只狗是个好朋友。"},
+  {t:"Four Seasons",en:"There are four seasons in a year. Spring is warm. Summer is hot. Autumn is cool. Winter is cold. I like autumn best.",tr:"一年有四季。春天温暖，夏天炎热，秋天凉爽，冬天寒冷。我最喜欢秋天。"},
+  {t:"My Family",en:"There are four people in my family. They are father, mother, my sister and me. We eat dinner together. We love each other.",tr:"我家有四口人：爸爸、妈妈、姐姐和我。我们一起吃晚饭。我们彼此相爱。"},
+  {t:"A Rainy Day",en:"It is raining. The rain drops fall on the roof. Listen! They make a nice sound. I stay at home and read a book.",tr:"下雨了。雨点落在屋顶上。听！它们发出好听的声音。我待在家里读书。"},
+  {t:"The Moon",en:"At night the moon is in the sky. It is round and bright. The stars twinkle near it. I say good night to the moon.",tr:"夜晚月亮挂在天上。它又圆又亮。星星在它旁边眨眼。我和月亮说晚安。"},
+  {t:"My Birthday",en:"Yesterday was my birthday. I got a new book. My friends sang a song. We ate a big cake. I was very happy.",tr:"昨天是我的生日。我得到了一本新书。朋友们唱了歌。我们吃了一个大蛋糕。我非常开心。"},
+  {t:"The Park",en:"The park is near my home. There is a small lake. Ducks swim on the water. Children fly kites. It is a nice place.",tr:"公园在我家附近。有一个小湖。鸭子在水上游。孩子们放风筝。那是个好地方。"},
+  {t:"An Elephant",en:"An elephant is very big. It has a long nose. It eats leaves and grass. The elephant is strong and kind. Children like it.",tr:"大象非常大。它有长长的鼻子。它吃树叶和草。大象强壮又温和。孩子们喜欢它。"},
+  {t:"Helping Mom",en:"Mom is busy today. I help her clean the room. I put the books on the desk. Mom smiles at me. I feel proud.",tr:"妈妈今天很忙。我帮她打扫房间。我把书放到书桌上。妈妈对我微笑。我感到骄傲。"}
+];
+const PHYSICS=[
+  {lesson:"声音是怎么来的",text:"物体振动会发出声音。敲鼓时鼓面在振动，说话时声带在振动。声音要通过空气、水、木头等介质才能传出去，真空里声音传不了。",qs:[
+    {q:"声音是怎么产生的？",o:["物体振动","太阳发光","水变热","风吹动"],a:0,sol:"物体在振动时才会发出声音，振动停止声音也停止。"},
+    {q:"下面哪种环境声音传不过去？",o:["空气里","水里","真空中","木头里"],a:2,sol:"真空没有物质可以振动传声，所以声音无法在真空中传播。"},
+    {q:"我们说话时，是什么在振动？",o:["舌头","声带","牙齿","耳朵"],a:1,sol:"说话时声带振动发出声音。"},
+    {q:"把耳朵贴在桌面上听敲桌声更清楚，说明？",o:["木头传声比空气好","桌子会发光","声音变大了","空气更轻"],a:0,sol:"固体（木头）传声效果比气体（空气）更好。"},
+    {q:"停止敲鼓后鼓声消失，是因为？",o:["鼓面不再振动","空气跑了","耳朵累了","天黑了"],a:0,sol:"振动停止，发声也就停止了。"}
+  ]},
+  {lesson:"光沿直线传播",text:"光在同一种均匀介质里沿直线前进。手电筒、太阳的光都是直的。挡住光就形成了影子，日食、月食都和光的直线传播有关。",qs:[
+    {q:"光在均匀空气里怎样传播？",o:["沿曲线","沿直线","绕圈","随机"],a:1,sol:"光在同种均匀介质中沿直线传播。"},
+    {q:"影子是怎么形成的？",o:["光被挡住","水变冷","风吹动","声音太大"],a:0,sol:"不透明的物体挡住光，在后面形成影子。"},
+    {q:"下面哪样能证明光沿直线走？",o:["彩虹","小孔成像","回声","结冰"],a:1,sol:"小孔成像正是光沿直线传播的典型现象。"},
+    {q:"日食是因为？",o:["月亮挡住太阳","星星太多","云太厚","风太大"],a:0,sol:"月球运行到地球和太阳之间，挡住太阳光形成日食。"},
+    {q:"晚上用手电筒照墙，光路是？",o:["弯曲的","笔直的","分散的","没有光"],a:1,sol:"光沿直线传播，所以光柱是直的。"}
+  ]},
+  {lesson:"神奇的浮力",text:"把木块放进水里会浮起来，因为水对它有一个向上的托力，叫浮力。钢铁做的船也能浮，是因为它排开很多水。",qs:[
+    {q:"木块能浮在水面，是因为？",o:["有浮力托着","它很轻","水是软的","风在吹"],a:0,sol:"水对浸入的物体有向上的浮力。"},
+    {q:"钢铁巨轮能浮起来，关键是因为？",o:["船排开大量水","铁会变轻","涂了油漆","有风"],a:0,sol:"船体中空，排开水的重量很大，浮力足以托起它。"},
+    {q:"扔进水中的石头会下沉，说明？",o:["浮力小于重力","石头会游泳","水太浅","石头怕水"],a:0,sol:"石头受到的浮力小于自身重力，所以下沉。"},
+    {q:"游泳时人能浮起来，靠的是？",o:["水的浮力","头发","太阳","衣服"],a:0,sol:"水对人体有向上的浮力。"},
+    {q:"潜水艇下潜是因为？",o:["吸水变重浮力变小","鱼在推","风停了","水结冰"],a:0,sol:"潜水艇吸水增加自重，使重力大于浮力从而下潜。"}
+  ]},
+  {lesson:"摩擦力本领大",text:"两个物体表面互相摩擦时会产生阻碍运动的力，叫摩擦力。鞋底有花纹、轮胎有花纹是为了增大摩擦防滑；给机器加润滑油则是减小摩擦。",qs:[
+    {q:"鞋底花纹的作用是？",o:["增大摩擦防滑","好看","减轻重量","保暖"],a:0,sol:"花纹使接触面更粗糙，增大摩擦防止滑倒。"},
+    {q:"给自行车链上油是为了？",o:["减小摩擦","让它发光","变重","变香"],a:0,sol:"润滑油让接触面更光滑，减小摩擦更省力。"},
+    {q:"冰面上容易滑倒，是因为？",o:["摩擦很小","冰会动","人多","风大"],a:0,sol:"冰面光滑，摩擦小，所以容易滑。"},
+    {q:"下面哪种情况摩擦是有用的？",o:["写字时笔尖与纸","滑冰","滑雪","滚珠"],a:0,sol:"写字靠笔尖与纸的摩擦才能留下字迹。"},
+    {q:"汽车急刹车时，主要靠什么停下？",o:["摩擦力","发动机推","风阻","声音"],a:0,sol:"刹车片与轮子的摩擦力使车减速停下。"}
+  ]},
+  {lesson:"磁铁有魔力",text:"磁铁能吸引铁、镍等金属。磁铁有两极：N极和S极。同极相斥、异极相吸。指南针就是利用磁铁指示方向的。",qs:[
+    {q:"磁铁能吸引下面哪种？",o:["铁钉","木头","塑料","纸张"],a:0,sol:"磁铁能吸引铁等磁性物质。"},
+    {q:"磁铁的两极叫？",o:["N极和S极","上和下","左和右","红和蓝"],a:0,sol:"磁铁有N极（北）和S极（南）两个磁极。"},
+    {q:"两块磁铁的N极靠近会？",o:["互相排斥","互相吸引","没有反应","变成一块"],a:0,sol:"同名磁极相斥。"},
+    {q:"指南针能指方向，是利用？",o:["磁铁的指向性","风力","重力","温度"],a:0,sol:"指南针里的磁针受地磁场作用指示南北。"},
+    {q:"异名磁极靠近会？",o:["互相吸引","互相排斥","转圈","消失"],a:0,sol:"异名磁极相吸。"}
+  ]},
+  {lesson:"简单电路",text:"用电池、导线、小灯泡连成闭合回路，灯就亮了。开关能控制电路通断。如果导线断了或电池没电，灯就不亮。",qs:[
+    {q:"要让小灯泡亮，电路必须？",o:["形成闭合回路","只用电池","只用导线","断开开关"],a:0,sol:"电流必须形成完整回路灯才会亮。"},
+    {q:"开关的作用是？",o:["控制电路通断","让灯更亮","改变颜色","发电"],a:0,sol:"开关闭合通电、断开断电。"},
+    {q:"灯不亮，可能的原因是？",o:["导线断了","天黑了","有人看","灯太大"],a:0,sol:"回路断开（如导线断）电流无法流通，灯不亮。"},
+    {q:"电池的作用是？",o:["提供电能","发光","导电","吸热"],a:0,sol:"电池是电源，提供电流的能量。"},
+    {q:"把电池正负极接反，灯会？",o:["仍亮","更亮一倍","立刻坏","变冷"],a:0,sol:"普通小灯泡正负接反一般仍亮，只是电流方向改变。"}
+  ]}
+];
+const THINKING=[
+  {q:"一列队伍，小明前面有4人，后面有3人，这列队伍一共几人？",o:["7人","8人","9人","10人"],a:1,sol:"4+3+小明自己=8人。"},
+  {q:"妈妈买了12块糖，平均分给3个小朋友，每人几块？",o:["3块","4块","5块","6块"],a:1,sol:"12÷3=4，每人4块。"},
+  {q:"一个数加上8等于15，这个数是？",o:["6","7","8","9"],a:1,sol:"15-8=7。"},
+  {q:"钟面上时针从3走到6，走了几小时？",o:["2小时","3小时","4小时","6小时"],a:1,sol:"6-3=3小时。"},
+  {q:"把一根绳子对折再对折，每段是全长的？",o:["一半","四分之一","三分之一","八分之一"],a:1,sol:"对折两次分成4段，每段是1/4。"},
+  {q:"5个连续自然数之和是35，中间那个数是？",o:["5","6","7","8"],a:2,sol:"5个数之和=中间数×5，35÷5=7。"},
+  {q:"一盒铅笔有10支，3盒有多少支？再送人5支还剩？",o:["25支","30支","35支","20支"],a:0,sol:"10×3=30，30-5=25支。"},
+  {q:"一本书小明每天看6页，8天看完，书有多少页？",o:["42页","48页","54页","56页"],a:1,sol:"6×8=48页。"},
+  {q:"下面哪个数最接近100？",o:["95","88","102","79"],a:2,sol:"102与100相差2，最接近。"},
+  {q:"一个正方形有4个角，剪去1个角，最多剩几个角？",o:["3个","4个","5个","6个"],a:2,sol:"沿对角线外一点剪，可得到5个角。"},
+  {q:"小红有20元，买笔花8元，买本花5元，剩多少？",o:["7元","8元","12元","15元"],a:0,sol:"20-8-5=7元。"},
+  {q:"1只青蛙4条腿，5只青蛙几条腿？",o:["9条","15条","20条","25条"],a:2,sol:"4×5=20条。"},
+  {q:"按规律填：2,4,6,8,( )",o:["9","10","11","12"],a:1,sol:"每次+2，8+2=10。"},
+  {q:"操场一圈200米，跑3圈是几米？",o:["400米","500米","600米","800米"],a:2,sol:"200×3=600米。"},
+  {q:"图书角有故事书18本，科技书比故事书少6本，科技书几本？",o:["12本","14本","24本","6本"],a:0,sol:"18-6=12本。"},
+  {q:"把15个苹果放进3个盘，每盘一样多，每盘几个？",o:["3个","5个","6个","4个"],a:1,sol:"15÷3=5个。"},
+  {q:"哥哥今年10岁，弟弟比他小3岁，两年后弟弟几岁？",o:["7岁","8岁","9岁","10岁"],a:2,sol:"弟弟今年7岁，两年后9岁。"},
+  {q:"从1写到20，一共写了多少个数字？",o:["20个","30个","31个","40个"],a:2,sol:"1-9是9个，10-20是11个数×2=22个，共31个数字。"},
+  {q:"一个两位数，十位是3，个位是7，这个数是？",o:["37","73","10","27"],a:0,sol:"十位3个位7组成37。"},
+  {q:"买2元一支的笔，小明有10元能买几支？",o:["3支","4支","5支","6支"],a:2,sol:"10÷2=5支。"},
+  {q:"小红上午做了8道，下午做了7道，一共做了几道？",o:["14道","15道","16道","17道"],a:1,sol:"8+7=15道。"},
+  {q:"一根木头锯成3段要锯几次？",o:["1次","2次","3次","4次"],a:1,sol:"锯成3段只需锯2次。"},
+  {q:"按规律：1,3,5,7,( )",o:["8","9","10","11"],a:1,sol:"奇数序列每次+2，7+2=9。"},
+  {q:"盒子有红黄蓝三种球各4个，至少摸几个保证同色？",o:["3个","4个","5个","6个"],a:1,sol:"最坏各摸1个共3个，第4个必与前面同色。"}
+];
+const POEMS=[
+  {t:"题西林壁",a:"苏轼（宋）",body:"横看成岭侧成峰，远近高低各不同。\n不识庐山真面目，只缘身在此山中。",tr:"从不同角度看庐山，山岭山峰各不相同。看不清庐山真实面貌，只因为自己身在山中。告诉我们要跳出局限看问题。"},
+  {t:"游山西村",a:"陆游（宋）",body:"莫笑农家腊酒浑，丰年留客足鸡豚。\n山重水复疑无路，柳暗花明又一村。",tr:"不要笑农家腊月酒浑浊，丰收年款待客人有鸡有猪。山水环绕正疑无路，忽然柳绿花红又现一村。比喻困境中总有希望。"},
+  {t:"黄鹤楼送孟浩然之广陵",a:"李白（唐）",body:"故人西辞黄鹤楼，烟花三月下扬州。\n孤帆远影碧空尽，唯见长江天际流。",tr:"老友在黄鹤楼辞别，阳春三月去扬州。孤船帆影消失在蓝天尽头，只看见长江向天边流去。"},
+  {t:"送元二使安西",a:"王维（唐）",body:"渭城朝雨浥轻尘，客舍青青柳色新。\n劝君更尽一杯酒，西出阳关无故人。",tr:"渭城晨雨打湿微尘，客舍旁柳色清新。劝你再饮一杯酒，西出阳关就难遇老友了。"},
+  {t:"过故人庄",a:"孟浩然（唐）",body:"故人具鸡黍，邀我至田家。\n绿树村边合，青山郭外斜。",tr:"老友备好饭菜，邀我到农家。绿树环绕村庄，青山横在城外。"},
+  {t:"独坐敬亭山",a:"李白（唐）",body:"众鸟高飞尽，孤云独去闲。\n相看两不厌，只有敬亭山。",tr:"鸟儿高飞无影，孤云悠闲飘走。彼此看不够的，只有敬亭山。"},
+  {t:"望洞庭",a:"刘禹锡（唐）",body:"湖光秋月两相和，潭面无风镜未磨。\n遥望洞庭山水翠，白银盘里一青螺。",tr:"湖光与秋月交融，无风水面像未磨的镜。远望洞庭山水青翠，像白银盘里一只青螺。"},
+  {t:"忆江南",a:"白居易（唐）",body:"江南好，风景旧曾谙。\n日出江花红胜火，春来江水绿如蓝。\n能不忆江南？",tr:"江南真好，风景曾熟悉。太阳出来江花红胜火，春天江水绿如蓝草。怎能不忆江南？"},
+  {t:"乡村四月",a:"翁卷（宋）",body:"绿遍山原白满川，子规声里雨如烟。\n乡村四月闲人少，才了蚕桑又插田。",tr:"山野碧绿、水田泛白，杜鹃声里烟雨朦胧。四月乡村闲人少，刚忙完蚕桑又插秧。"},
+  {t:"四时田园杂兴",a:"范成大（宋）",body:"昼出耘田夜绩麻，村庄儿女各当家。\n童孙未解供耕织，也傍桑阴学种瓜。",tr:"白天耕田夜里搓麻，农家儿女各司其职。小孩不懂耕织，也在桑树荫下学种瓜。"},
+  {t:"渔歌子",a:"张志和（唐）",body:"西塞山前白鹭飞，桃花流水鳜鱼肥。\n青箬笠，绿蓑衣，斜风细雨不须归。",tr:"西塞山前白鹭飞，桃花流水鳜鱼肥。戴青斗笠披绿蓑衣，斜风细雨中不愿回。"},
+  {t:"泊船瓜洲",a:"王安石（宋）",body:"京口瓜洲一水间，钟山只隔数重山。\n春风又绿江南岸，明月何时照我还。",tr:"京口瓜洲只隔一江水，钟山也只隔几道山。春风又吹绿江南岸，明月何时照我回还？"},
+  {t:"秋思",a:"张籍（唐）",body:"洛阳城里见秋风，欲作家书意万重。\n复恐匆匆说不尽，行人临发又开封。",tr:"洛阳城起秋风，想写家书心意重重。又怕匆匆写不尽，送信人要走又开封。"},
+  {t:"长相思",a:"纳兰性德（清）",body:"山一程，水一程，身向榆关那畔行，夜深千帐灯。\n风一更，雪一更，聒碎乡心梦不成，故园无此声。",tr:"走一程山一程水，向山海关进发，夜深军帐灯火千家。风雪一夜，搅碎思乡梦，故乡没有这种声音。"},
+  {t:"七律·长征",a:"毛泽东",body:"红军不怕远征难，万水千山只等闲。\n五岭逶迤腾细浪，乌蒙磅礴走泥丸。",tr:"红军不怕远征艰难，万水千山只当平常。五岭蜿蜒像细小波浪，乌蒙雄伟如滚动泥丸。"},
+  {t:"牧童",a:"吕岩（唐）",body:"草铺横野六七里，笛弄晚风三四声。\n归来饱饭黄昏后，不脱蓑衣卧月明。",tr:"原野草色连六七里，晚风里笛声三四声。黄昏吃饱回来，不脱蓑衣躺在月光下。"},
+  {t:"舟过安仁",a:"杨万里（宋）",body:"一叶渔船两小童，收篙停棹坐船中。\n怪生无雨都张伞，不是遮头是使风。",tr:"一只渔船两个小孩，收篙停桨坐船中。怪不得没雨也撑伞，原来是用伞当帆使风。"},
+  {t:"清平乐·村居",a:"辛弃疾（宋）",body:"茅檐低小，溪上青青草。醉里吴音相媚好，白发谁家翁媪？\n大儿锄豆溪东，中儿正织鸡笼。最喜小儿亡赖，溪头卧剥莲蓬。",tr:"茅屋低小，溪边青草。醉中吴语柔媚，谁家白发老夫妻？大儿溪东锄豆，二儿编鸡笼。最喜调皮小儿子，溪头躺着剥莲蓬。"},
+  {t:"浪淘沙",a:"刘禹锡（唐）",body:"九曲黄河万里沙，浪淘风簸自天涯。\n如今直上银河去，同到牵牛织女家。",tr:"黄河弯多沙万里，风浪来自天涯。如今直上银河去，同到牛郎织女家。"},
+  {t:"望庐山瀑布",a:"李白（唐）",body:"日照香炉生紫烟，遥看瀑布挂前川。\n飞流直下三千尺，疑是银河落九天。",tr:"阳光照香炉峰生紫烟，远看瀑布挂山前。水流直下三千尺，疑是银河落九天。"}
+];
+
+/* ===== 数学题生成 ===== */
+function genMath(seed){
+  const rng=mulberry32(seed);const out=[];
+  const rint=(a,b)=>a+Math.floor(rng()*(b-a+1));
+  const types=[0,0,1,1,2,2,3,3,4,4,5,5,5,5,5,5,5,5,5,5,5,1,2,3,4,0,1,2,3,4,0,1,2,3,4,0,1,2,3,4];
+  for(let i=0;i<40;i++){
+    const t=types[i%types.length];let q,a,ex;
+    if(t===0){const x=rint(15,98),y=rint(12,89);if(rng()<.5){q=x+" + "+y;a=x+y;ex=x+" + "+y+" = "+a;}else{q=x+" − "+y;a=x-y;ex=x+" − "+y+" = "+a;}}
+    else if(t===1){const x=rint(105,689),y=rint(50,399);if(rng()<.5){q=x+" + "+y;a=x+y;ex="先个位相加，再十位、百位："+a;}else{q=x+" − "+y;a=x-y;ex="借位相减得："+a;}}
+    else if(t===2){const m=rint(2,9),n=rint(11,89);if(rng()<.5){q=m+" × "+n;a=m*n;ex=m+" × "+n+" = "+a;}else{q=n+" × "+m;a=n*m;ex=n+" × "+m+" = "+a;}}
+    else if(t===3){const b=rint(2,9),a2=b*rint(2,9);q=a2+" ÷ "+b;a=a2/b;ex=a2+" ÷ "+b+" = "+a+"（因为 "+b+" × "+a+" = "+a2+"）";}
+    else if(t===4){const x=rint(20,99),y=rint(10,99);const big=Math.max(x,y),sm=Math.min(x,y);q="比较："+x+" 和 "+y;a=big+" > "+sm;ex=big+" 大于 "+sm;}
+    else{const x=rint(100,499),y=rint(10,99),z=rint(10,99);if(rng()<.5){q=x+" + "+y+" − "+z;a=x+y-z;ex=x+" + "+y+" = "+(x+y)+"，再 − "+z+" = "+a;}else{q=x+" − "+y+" + "+z;a=x-y+z;ex=x+" − "+y+" = "+(x-y)+"，再 + "+z+" = "+a;}}
+    out.push({q,a,ex});
+  }
+  return out;
+}
+
+/* ===== 侧栏 / 顶栏 ===== */
+function petLevel(){return Math.min(8,1+Math.floor(state.pet.feedings/3));}
+function buildSidebar(){
+  const sb=$("#sidebar");const d=dayState();
+  let html='<div class="brand"><span class="logo">⚡</span><span>学习工作台</span></div>';
+  SECTIONS.forEach(s=>{
+    const done=s.id!=="pet"&&s.id!=="mistakes"&&s.id!=="report"&&d.completed[s.id];
+    html+='<button class="nav-btn'+(activeSection===s.id?" active":"")+(done?" done":"")+'" data-action="nav" data-id="'+s.id+'">'+
+      '<span class="ic">'+s.ic+'</span><span>'+s.name+'</span>'+(done?'<span class="badge">✓</span>':'')+'</button>';
+  });
+  html+='<div class="nav-sep"></div><div class="pet-mini"><div class="pe">🐱</div><div class="pt">'+state.pet.name+' · Lv.'+petLevel()+'</div></div>';
+  sb.innerHTML=html;
+}
+function renderTop(){
+  const tb=$("#topbar");const d=dayState();
+  const done=SECTION_IDS.filter(s=>d.completed[s]).length;
+  const pct=Math.round(done/SECTION_IDS.length*100);
+  let days="";
+  for(let i=0;i<TOTAL_DAYS;i++){days+='<button class="day-btn'+(i===activeDay?" on":"")+(i===curDay()?" today":"")+'" data-action="day" data-day="'+i+'">'+(i+1)+'</button>';}
+  tb.innerHTML='<h1>📚 三升四 · 每日学习工作台</h1>'+
+    '<div class="day-switch"><span class="lbl">天数</span>'+days+'</div>'+
+    '<div class="spacer"></div>'+
+    '<div class="stat"><span class="si">📅</span>'+fmtDate(activeDay)+'</div>'+
+    '<div class="stat"><span class="si">⭐</span><span id="pts">'+state.points+'</span> 分</div>'+
+    '<div class="progress-wrap"><span class="stat" style="background:var(--bg)">今日 '+done+'/8</span>'+
+    '<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div></div>';
+}
+
+function card(title,sub,body){return '<div class="card"><h2>'+title+'</h2><div class="sub">'+sub+'</div>'+body+'</div>';}
+function doneBtn(id,done){return '<div class="row" style="margin-top:16px">'+(done?'<button class="btn green" disabled>✅ 今日已打卡</button>':'<button class="btn green" data-action="complete" data-id="'+id+'">✅ 完成打卡 +10分</button>')+'</div>';}
+
+function render(){
+  const v=$("#view");let html="";
+  switch(activeSection){
+    case "shengzi":html=renderShengzi();break;
+    case "juzi":html=renderJuzi();break;
+    case "math":html=renderMath();break;
+    case "englishWord":html=renderWords();break;
+    case "englishRead":html=renderReading();break;
+    case "physics":html=renderPhysics();break;
+    case "thinking":html=renderThinking();break;
+    case "poem":html=renderPoem();break;
+    case "pet":html=renderPet();break;
+    case "mistakes":html=renderMistakes();break;
+    case "report":html=renderReport();break;
+  }
+  v.innerHTML=html;attachSection();
+}
+
+function renderShengzi(){
+  const list=pick(SHENGZI,20,hashStr("sz"+activeDay));
+  const d=dayState();
+  let cells="";
+  list.forEach(c=>{cells+='<div class="char-cell"><div class="zi">'+c[0]+'</div><div class="py">'+c[1]+'</div><div class="zw">'+c[2]+' · '+c[3]+'</div><button class="btn soft sm spk" data-action="speak" data-text="'+c[0]+'" data-lang="zh-CN">🔊 朗读</button></div>';});
+  const up=d.uploads["shengzi"]?('<div><img class="up-thumb" src="'+d.uploads["shengzi"]+'"></div>'):"";
+  const done=d.completed["shengzi"];
+  return card("📝 生字专区","四年级上册 · 每日 20 个生字（拼音 + 组词 + 朗读）",
+    '<div class="char-grid">'+cells+'</div>'+
+    '<div class="row" style="margin-top:16px"><button class="btn soft" data-action="speak" data-text="'+list.map(c=>c[0]).join("")+'" data-lang="zh-CN">🔊 全部朗读</button>'+
+    '<button class="btn soft" data-action="explain" data-text="今天学习'+list.length+'个生字，先听准字音，看清字形，再用组词记住意思。写完抄写任务后拍照上传打卡哦！">💡 语音讲解</button></div>'+
+    '<div class="card" style="margin-top:16px;background:var(--bg)"><h3 style="margin:0 0 6px">✍️ 抄写任务</h3><p style="color:var(--muted);margin:0 0 10px">请把上面的词语每个抄写 2 遍，写完后拍照上传。</p><div class="upload-zone">📷 上传抄写作业本<input type="file" accept="image/*" data-action="upload" data-id="shengzi" style="display:block;margin:8px auto"></div>'+up+'</div>'+
+    doneBtn("shengzi",done));
+}
+
+function renderJuzi(){
+  const list=pick(SENTENCES,5,hashStr("jz"+activeDay));
+  const d=dayState();
+  const rec=d.recordings["juzi"];
+  let s="";
+  list.forEach(t=>{s+='<div class="sentence">'+t+'<div class="act"><button class="btn soft sm" data-action="speak" data-text="'+t+'" data-lang="zh-CN">🔊 示范朗读</button></div></div>';});
+  const recUI=rec?('<div class="row"><audio class="rec-player" controls src="'+rec+'"></audio><button class="btn warn sm" data-action="rerecord" data-id="juzi">🔁 重录</button></div>'):'<button class="btn" data-action="rec" data-id="juzi">🎙️ 开始朗读录音</button>';
+  const done=d.completed["juzi"];
+  return card("💬 句子积累","每日 5 句优美句型 · 听示范 + 录音朗读",
+    s+
+    '<div class="row" style="margin-top:12px"><button class="btn soft" data-action="explain" data-text="朗读时注意停顿和语气，把句子读通顺、读出感情。每天读一读，积累好词好句，作文会更棒！">💡 语音讲解</button></div>'+
+    '<div class="card" style="margin-top:16px;background:var(--bg)"><h3 style="margin:0 0 8px">🎤 朗读作业</h3>'+recUI+'</div>'+
+    doneBtn("juzi",done));
+}
+
+function renderMath(){
+  const probs=genMath(hashStr("mt"+activeDay));
+  const d=dayState();
+  let rows="";
+  probs.forEach((p,i)=>{rows+='<div class="prob" id="mp-'+i+'"><span class="pq">'+p.q+' =</span><input type="text" inputmode="numeric" data-mi="'+i+'" data-a="'+p.a+'" placeholder="?"><span class="ans"></span></div>';});
+  const done=d.completed["math"];
+  return card("🔢 数学计算","每日 40 题 · 三升四衔接难度 · 计时 + 自批 + 讲解",
+    '<div class="row" style="margin-bottom:12px"><span class="timer" id="timer">⏱ 00:00</span>'+
+    '<button class="btn" data-action="grade-math">✅ 自主批改</button>'+
+    '<button class="btn soft" data-action="explain" data-text="做题时先看清符号，加法进位、减法借位要小心。乘除法想口诀。做完点批改，错题会显示答案和过程，弄懂后再做一遍！">💡 语音讲解</button></div>'+
+    '<div class="prob-grid">'+rows+'</div>'+doneBtn("math",done));
+}
+
+function renderWords(){
+  const list=pick(ENGLISH_WORDS,20,hashStr("ew"+activeDay));
+  const d=dayState();
+  let rows="";
+  list.forEach((w,i)=>{rows+='<div class="word-row" id="wr-'+i+'"><span class="idx">'+(i+1)+'</span><span class="mean">'+w[1]+'</span><input type="text" data-wi="'+i+'" data-ans="'+w[0]+'" placeholder="写英文" autocomplete="off"></div>';});
+  const up=d.uploads["englishWord"]?('<div><img class="up-thumb" src="'+d.uploads["englishWord"]+'"></div>'):"";
+  const done=d.completed["englishWord"];
+  return card("🔤 英语单词","新概念词汇 · 每日 20 词默写 + 听写",
+    '<div class="row" style="margin-bottom:12px"><button class="btn" data-action="dictate">🔊 听写模式（依次朗读）</button>'+
+    '<button class="btn" data-action="grade-words">✅ 批改默写</button>'+
+    '<button class="btn soft" data-action="explain" data-text="先看中文意思，盖住英文默写。听写模式会逐个读出单词。写完拍照上传作业本打卡。">💡 语音讲解</button></div>'+
+    rows+
+    '<div class="card" style="margin-top:16px;background:var(--bg)"><h3 style="margin:0 0 8px">📷 作业本拍照</h3><div class="upload-zone">上传默写作业本<input type="file" accept="image/*" data-action="upload" data-id="englishWord" style="display:block;margin:8px auto"></div>'+up+'</div>'+
+    doneBtn("englishWord",done));
+}
+
+function renderReading(){
+  const r=pick(READINGS,1,hashStr("rd"+activeDay))[0];
+  const d=dayState();
+  const rec=d.recordings["englishRead"];
+  const recUI=rec?('<div class="row"><audio class="rec-player" controls src="'+rec+'"></audio><button class="btn warn sm" data-action="rerecord" data-id="englishRead">🔁 重录</button></div>'):'<button class="btn" data-action="rec" data-id="englishRead">🎙️ 开始朗读录音</button>';
+  const done=d.completed["englishRead"];
+  return card("📖 英语阅读","每日一篇简易短文 · 朗读 + 录音提交",
+    '<div class="passage">'+r.en+'<div class="tr">🇨🇳 '+r.tr+'</div></div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn soft" data-action="speak" data-text="'+r.en+'" data-lang="en-US">🔊 听短文</button>'+
+    '<button class="btn soft" data-action="explain" data-text="先听短文，再自己大声朗读，注意单词发音。录下来对比，每天进步一点点！">💡 语音讲解</button></div>'+
+    '<div class="card" style="margin-top:16px;background:var(--bg)"><h3 style="margin:0 0 8px">🎤 朗读提交</h3>'+recUI+'</div>'+
+    doneBtn("englishRead",done));
+}
+
+function renderPhysics(){
+  const les=pick(PHYSICS,1,hashStr("ph"+activeDay))[0];
+  const d=dayState();
+  let qs="";
+  les.qs.forEach((q,qi)=>{
+    let opts="";
+    q.o.forEach((o,oi)=>{opts+='<div class="opt" data-q="'+qi+'" data-o="'+oi+'">'+String.fromCharCode(65+oi)+'. '+o+'</div>';});
+    qs+='<div class="q" data-qi="'+qi+'" data-ans="'+q.a+'"><div class="qt">'+(qi+1)+'. '+q.q+'</div>'+opts+'<div class="sol hide"></div></div>';
+  });
+  const done=d.completed["physics"];
+  return card("🔬 物理入门","趣味小课堂："+les.lesson+" · 5道练习（自动批改+讲解）",
+    '<div class="card" style="background:var(--bg);margin-bottom:16px"><h3 style="margin:0 0 6px">📖 '+les.lesson+'</h3><p style="margin:0;color:var(--text)">'+les.text+'</p></div>'+
+    qs+
+    '<div class="row" style="margin-top:12px"><button class="btn" data-action="grade-physics">✅ 自动批改</button>'+
+    '<button class="btn soft" data-action="explain" data-text="'+les.text+' 做题时先读懂小课堂，再选答案。错了看讲解，弄明白原理最重要。">💡 语音讲解</button></div>'+
+    doneBtn("physics",done));
+}
+
+function renderThinking(){
+  const list=pick(THINKING,3,hashStr("tk"+activeDay));
+  const d=dayState();
+  let qs="";
+  list.forEach((q,qi)=>{
+    let opts="";
+    q.o.forEach((o,oi)=>{opts+='<div class="opt" data-q="'+qi+'" data-o="'+oi+'">'+String.fromCharCode(65+oi)+'. '+o+'</div>';});
+    qs+='<div class="q" data-qi="'+qi+'" data-ans="'+q.a+'"><div class="qt">'+(qi+1)+'. '+q.q+'</div>'+opts+'<div class="sol hide"></div></div>';
+  });
+  const done=d.completed["thinking"];
+  return card("🧠 数学思维","每日 3 道浅奥选择题 · 自助批改 + 思路讲解",
+    qs+
+    '<div class="row" style="margin-top:12px"><button class="btn" data-action="grade-thinking">✅ 自助批改</button>'+
+    '<button class="btn soft" data-action="explain" data-text="先画图或列算式理清数量关系，再判断选项。做完看解题思路，学会方法比答对更重要。">💡 语音讲解</button></div>'+
+    doneBtn("thinking",done));
+}
+
+function renderPoem(){
+  const p=pick(POEMS,1,hashStr("pm"+activeDay))[0];
+  const d=dayState();
+  const up=d.uploads["poem"];
+  const recUI=up?('<video class="up-thumb" controls src="'+up+'"></video>'):"";
+  const done=d.completed["poem"];
+  return card("📜 古诗诵读","人教版四/五年级 · 每日一首 + 讲解 + 背诵 + 视频打卡",
+    '<div class="poem">'+p.body.replace(/\n/g,"<br>")+'<div class="t">— 《'+p.t+'》 '+p.a+'</div></div>'+
+    '<div class="card" style="margin-top:16px;background:var(--bg)"><h3 style="margin:0 0 6px">💡 讲解</h3><p style="margin:0">'+p.tr+'</p>'+
+    '<button class="btn soft sm" data-action="speak" data-text="'+p.body.replace(/\n/g," ")+'" data-lang="zh-CN" style="margin-top:10px">🔊 朗读古诗</button></div>'+
+    '<div class="card" style="background:var(--bg)"><h3 style="margin:0 0 8px">🎬 背诵视频打卡</h3>'+
+    '<div class="upload-zone">📹 录制背诵视频后上传<input type="file" accept="video/*" data-action="upload" data-id="poem" style="display:block;margin:8px auto"></div>'+recUI+'</div>'+
+    doneBtn("poem",done));
+}
+
+function petSVG(level){
+  const colors=["#ffd9a0","#ffc977","#ffb74d","#ff9e45","#7ec8e3","#5cc48a","#9b8cff","#ff8a5c"];
+  const c=colors[(level-1)%colors.length];
+  const size=110+level*7;
+  let hat="";
+  if(level>=4)hat='<path d="M100 60 L140 32 L180 60 Z" fill="#ff6b6b"/>';
+  if(level>=6)hat='<path d="M95 60 L140 22 L185 60 Z" fill="#7c4dff"/><circle cx="140" cy="22" r="8" fill="#ffd700"/>';
+  return '<svg viewBox="0 0 280 280">'+
+    '<ellipse cx="140" cy="242" rx="92" ry="16" fill="rgba(0,0,0,.06)"/>'+
+    '<circle cx="140" cy="150" r="'+size+'" fill="'+c+'"/>'+
+    '<circle cx="105" cy="135" r="18" fill="#fff"/><circle cx="175" cy="135" r="18" fill="#fff"/>'+
+    '<circle cx="108" cy="138" r="9" fill="#333"/><circle cx="172" cy="138" r="9" fill="#333"/>'+
+    '<path d="M120 175 Q140 196 160 175" stroke="#c0392b" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+    '<circle cx="95" cy="160" r="10" fill="#ff9aa2"/><circle cx="185" cy="160" r="10" fill="#ff9aa2"/>'+
+    hat+'<polygon points="140,118 128,100 152,100" fill="#ff8a5c"/></svg>';
+}
+function renderPet(){
+  const lv=petLevel();const feed=state.pet.feedings;
+  const pct=Math.max(0,Math.min(100,Math.round((feed%3)/3*100)));
+  const remain=Math.max(0,(lv*3)-feed);
+  const foods=[{n:"小鱼干",c:10,ic:"🐟"},{n:"营养罐头",c:20,ic:"🥫"},{n:"美味零食",c:30,ic:"🍪"}];
+  let fg="";
+  foods.forEach(f=>{fg+='<div class="food"><div class="fi">'+f.ic+'</div><div>'+f.n+'</div><div class="fp">'+f.c+' 分</div><button class="btn soft sm" data-action="buy" data-cost="'+f.c+'" style="margin-top:8px">购买喂养</button></div>';});
+  return card("🐱 小宠物中心","学习激励养成系统 · 每完成一项作业得积分，积分兑换饲料喂养宠物",
+    '<div class="pet-stage">'+petSVG(lv)+
+    '<h3 style="margin:6px 0 0">'+state.pet.name+' · 等级 '+lv+'</h3>'+
+    '<div class="growth-bar"><div class="growth-fill" style="width:'+pct+'%"></div></div>'+
+    '<p style="color:var(--muted);margin:0">距下一级还需喂养 '+remain+' 次 · 心情 '+state.pet.happiness+'%</p></div>'+
+    '<div class="rep-grid" style="margin-top:14px"><div class="rep-box"><div class="rv">⭐ '+state.points+'</div><div class="rl">我的积分</div></div>'+
+    '<div class="rep-box"><div class="rv">🍽️ '+feed+'</div><div class="rl">累计喂养</div></div>'+
+    '<div class="rep-box"><div class="rv">🐱 Lv.'+lv+'</div><div class="rl">宠物等级</div></div></div>'+
+    '<h3 style="margin:18px 0 4px">🛒 积分兑换饲料</h3><div class="food-grid">'+fg+'</div>'+
+    '<p style="color:var(--muted);margin-top:12px">💡 每天 8 项作业全部完成可获得双倍奖励(+50分)并让宠物额外成长一次！</p>');
+}
+
+function renderMistakes(){
+  let list="";
+  if(state.mistakes.length===0)list='<p style="color:var(--muted)">还没有错题，继续加油！做错的题会自动收集到这里。</p>';
+  else state.mistakes.slice().reverse().forEach(m=>{
+    list+='<div class="mis"><div><div class="mt">📌 第'+(m.day+1)+'天 · '+m.section+'</div><div>'+m.q+'</div>'+
+      '<div class="ma">正确答案：'+m.correct+'</div>'+(m.note?'<div style="color:var(--muted);font-size:14px">'+m.note+'</div>':'')+'</div></div>';
+  });
+  return card("📕 错题本","自动收集各科做错的题目，方便复习",
+    list+'<div class="row" style="margin-top:14px"><button class="btn warn sm" data-action="clear-mistakes">🧹 清空错题本</button></div>');
+}
+
+function renderReport(){
+  const daysDone=[];
+  for(let i=0;i<TOTAL_DAYS;i++){const dd=state.days[i];daysDone.push(dd?SECTION_IDS.filter(s=>dd.completed[s]).length:0);}
+  const totalDone=daysDone.reduce((a,b)=>a+b,0);
+  const fullDays=daysDone.filter(n=>n===8).length;
+  let chart="";
+  daysDone.forEach((n,i)=>{const h=Math.round(n/8*100);chart+='<div class="col'+(n===8?" full":"")+'" style="height:'+Math.max(3,h)+'px" title="第'+(i+1)+'天 '+n+'/8"></div>';});
+  return card("📊 家长查看报告","学习情况总览（数据保存在本机）",
+    '<div class="rep-grid">'+
+    '<div class="rep-box"><div class="rv">⭐ '+state.points+'</div><div class="rl">总积分</div></div>'+
+    '<div class="rep-box"><div class="rv">✅ '+totalDone+'</div><div class="rl">累计完成作业</div></div>'+
+    '<div class="rep-box"><div class="rv">📅 '+fullDays+'</div><div class="rl">全勤天数</div></div>'+
+    '<div class="rep-box"><div class="rv">🐱 Lv.'+petLevel()+'</div><div class="rl">宠物等级</div></div>'+
+    '<div class="rep-box"><div class="rv">📕 '+state.mistakes.length+'</div><div class="rl">错题数量</div></div></div>'+
+    '<h3 style="margin:18px 0 4px">📈 30 天完成进度</h3><div class="chart">'+chart+'</div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn soft" data-action="print">🖨️ 打印 / 导出 PDF</button>'+
+    '<button class="btn warn sm" data-action="reset">♻️ 重置全部数据</button></div>');
+}
+
+/* ===== 定时器 ===== */
+let timerInt=null;
+function startTimer(){
+  clearInterval(timerInt);
+  const t0=Date.now();const el=()=>$("#timer");
+  timerInt=setInterval(()=>{if(!el())return;const s=Math.floor((Date.now()-t0)/1000);const mm=String(Math.floor(s/60)).padStart(2,"0");const ss=String(s%60).padStart(2,"0");el().textContent="⏱ "+mm+":"+ss;},1000);
+}
+function attachSection(){
+  if(activeSection==="math")startTimer();
+  const v=$("#view");
+  $$('input[type=file]',v).forEach(inp=>{
+    inp.addEventListener('change',()=>{const id=inp.dataset.id;if(inp.files&&inp.files[0])handleUpload(id,inp.files[0]);});
+  });
+}
+
+/* ===== 动作 ===== */
+function dictate(){
+  const list=pick(ENGLISH_WORDS,20,hashStr("ew"+activeDay));
+  toast("🔊 听写开始，请准备纸笔");
+  list.forEach((w,i)=>{setTimeout(()=>speak(w[0],"en-US"),i*2300);});
+}
+function gradeMath(){
+  const probs=genMath(hashStr("mt"+activeDay));
+  let wrong=0;
+  probs.forEach((p,i)=>{
+    const cell=$("#mp-"+i);const inp=cell.querySelector("input");const ansSpan=cell.querySelector(".ans");
+    const val=(inp.value||"").trim();
+    cell.classList.remove("right","wrong");
+    if(val===""){cell.classList.add("wrong");ansSpan.textContent="未做·"+p.a;wrong++;return;}
+    if(parseInt(val,10)===p.a){cell.classList.add("right");ansSpan.textContent="✓";}
+    else{cell.classList.add("wrong");ansSpan.textContent="应填 "+p.a;wrong++;addMistake({day:activeDay,section:"数学计算",q:p.q+" = ?",correct:String(p.a),note:p.ex});}
+  });
+  toast(wrong===0?"🎉 全部正确，太棒了！":("有 "+wrong+" 道需要再练，已加入错题本"));
+  save();
+}
+function gradeWords(){
+  const list=pick(ENGLISH_WORDS,20,hashStr("ew"+activeDay));
+  let wrong=0;
+  list.forEach((w,i)=>{
+    const row=$("#wr-"+i);const inp=row.querySelector("input");const val=(inp.value||"").trim().toLowerCase();
+    let tag=row.querySelector(".wans");if(!tag){tag=document.createElement("span");tag.className="wans";tag.style.marginLeft="8px";tag.style.fontWeight="700";row.appendChild(tag);}
+    if(val===w[0].toLowerCase()){row.classList.add("right");row.classList.remove("wrong");tag.textContent="✓";tag.style.color="var(--green)";}
+    else{row.classList.add("wrong");row.classList.remove("right");tag.textContent="("+w[0]+")";tag.style.color="var(--accent2)";wrong++;addMistake({day:activeDay,section:"英语单词",q:w[1],correct:w[0]});}
+  });
+  toast(wrong===0?"🎉 全部默写正确！":("有 "+wrong+" 个需复习"));
+  save();
+}
+function gradeChoice(section){
+  const isP=section==="physics";
+  const list=isP?pick(PHYSICS,1,hashStr("ph"+activeDay))[0].qs:pick(THINKING,3,hashStr("tk"+activeDay));
+  let wrong=0;
+  $$(".q").forEach(qEl=>{
+    const qi=parseInt(qEl.dataset.qi,10);const ans=parseInt(qEl.dataset.ans,10);const sel=qEl.dataset.sel;
+    const sol=qEl.querySelector(".sol");
+    const opts=qEl.querySelectorAll(".opt");
+    opts.forEach((o,oi)=>{o.classList.remove("sel");if(oi===ans)o.classList.add("correct");if(String(oi)===String(sel)&&oi!==ans)o.classList.add("wrong");});
+    if(sol){sol.classList.remove("hide");sol.textContent="💡 讲解："+list[qi].sol;}
+    if(String(sel)===String(ans)){}else{wrong++;addMistake({day:activeDay,section:isP?"物理入门":"数学思维",q:list[qi].q,correct:list[qi].o[ans],note:list[qi].sol});}
+  });
+  toast(wrong===0?"🎉 全部答对，厉害！":(wrong+" 道需再看讲解"));
+  save();
+}
+function buyFood(cost){
+  if(state.points<cost){toast("积分不够，先去完成作业赚积分吧！");return;}
+  addPoints(-cost);state.pet.feedings+=1;state.pet.happiness=Math.min(100,state.pet.happiness+10);
+  save();buildSidebar();renderTop();render();toast("🍽️ 喂食成功，宠物好开心！");
+}
+function handleAction(act){
+  const a=act.dataset.action;const id=act.dataset.id;
+  if(a==="nav"){activeSection=id;buildSidebar();render();window.scrollTo(0,0);}
+  else if(a==="day"){activeDay=parseInt(act.dataset.day,10);buildSidebar();renderTop();render();}
+  else if(a==="speak"){speak(act.dataset.text,act.dataset.lang||"zh-CN");}
+  else if(a==="explain"){speak(act.dataset.text,act.dataset.lang||"zh-CN");toast("🔊 语音讲解中…");}
+  else if(a==="rec"){if(rec&&rec.state==="recording"){stopRec();}else{startRec(id,false);}}
+  else if(a==="rerecord"){startRec(id,false);}
+  else if(a==="dictate"){dictate();}
+  else if(a==="grade-math"){gradeMath();}
+  else if(a==="grade-words"){gradeWords();}
+  else if(a==="grade-physics"){gradeChoice("physics");}
+  else if(a==="grade-thinking"){gradeChoice("thinking");}
+  else if(a==="complete"){completeSection(id);}
+  else if(a==="buy"){buyFood(parseInt(act.dataset.cost,10));}
+  else if(a==="clear-mistakes"){clearMistakes();}
+  else if(a==="print"){window.print();}
+  else if(a==="reset"){if(confirm("确定重置全部学习数据？此操作不可恢复。")){localStorage.removeItem(KEY);location.reload();}}
+}
+function onClick(e){
+  const act=e.target.closest("[data-action]");
+  if(act){handleAction(act);return;}
+  const opt=e.target.closest(".opt");
+  if(opt){const qEl=opt.closest(".q");qEl.dataset.sel=opt.dataset.o;qEl.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));opt.classList.add("sel");}
+}
+function init(){
+  buildSidebar();renderTop();render();
+  document.addEventListener("click",onClick);
+  document.addEventListener("change",e=>{const inp=e.target;if(inp&&inp.type==="file"){const id=inp.dataset.id;if(inp.files&&inp.files[0])handleUpload(id,inp.files[0]);}});
+}
+init();
+</script>
+</body>
+</html>
